@@ -1,10 +1,7 @@
 """Certificate record storage: DynamoDB (primary) or in-memory (fallback).
 
-Records keyed by `cert_id` (DynamoDB partition key, type S). In-memory
-records are plain dicts with the same shape DynamoDB items have, so the
-app layer never cares which store is behind it. Internal-only fields
-(e.g. `recipient_email`) live in the record but are stripped before any
-public response is built (see app.py).
+Application records use `cert_id`, while DynamoDB uses `certificate_id`
+as its partition key. The service handles this mapping internally.
 """
 
 from __future__ import annotations
@@ -46,7 +43,7 @@ class DynamoDBService:
 
     def __init__(self) -> None:
         self.table_name = os.environ["DYNAMODB_TABLE"].strip()
-        self._table = None  # lazy: don't require boto3/creds in fallback mode
+        self._table = None
 
     @property
     def table(self):
@@ -60,11 +57,17 @@ class DynamoDBService:
         return self._table
 
     def put(self, item: dict) -> None:
-        self.table.put_item(Item=item)
+        db_item = dict(item)
+        db_item["certificate_id"] = db_item.pop("cert_id")
+        self.table.put_item(Item=db_item)
 
     def get(self, cert_id: str) -> Optional[dict]:
-        resp = self.table.get_item(Key={"cert_id": cert_id})
+        resp = self.table.get_item(Key={"certificate_id": cert_id})
         item = resp.get("Item")
+
+        if item is not None:
+            item["cert_id"] = item.pop("certificate_id")
+
         return dict(item) if item is not None else None
 
     def revoke(self, cert_id: str, revoked_at: str) -> bool:
@@ -72,16 +75,17 @@ class DynamoDBService:
 
         try:
             self.table.update_item(
-                Key={"cert_id": cert_id},
+                Key={"certificate_id": cert_id},
                 UpdateExpression="SET #s = :revoked, revoked_at = :at",
-                ConditionExpression="attribute_exists(cert_id)",
-                ExpressionAttributeNames={"#s": "status"},  # STATUS is reserved-ish; alias it
+                ConditionExpression="attribute_exists(certificate_id)",
+                ExpressionAttributeNames={"#s": "status"},
                 ExpressionAttributeValues={
                     ":revoked": "REVOKED",
                     ":at": revoked_at,
                 },
             )
             return True
+
         except ClientError as exc:
             if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
                 return False
