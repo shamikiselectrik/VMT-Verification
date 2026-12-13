@@ -1,0 +1,8 @@
+{
+  "name": "vmt-verification",
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "frontend"
+  }
+}
