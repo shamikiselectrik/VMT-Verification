@@ -200,3 +200,41 @@ HTML/CSS/vanilla JavaScript · QRCode.js
 
 *Built for Track 4: Real Paper — making event certificates and letters
 quick to issue and impossible to quietly fake.*
+
+
+## Third-party libraries, frameworks, and assets
+
+The project uses the following external dependencies and hosted assets:
+
+### Backend
+
+- **FastAPI** — HTTP API framework.
+- **Uvicorn** — ASGI server used to run the API.
+- **boto3** — AWS SDK for Python, used for KMS and DynamoDB integration.
+- **Pydantic** — request and response data validation (also used by FastAPI).
+- **python-dotenv** — loads local environment configuration from a .env file.
+- **cryptography** — local/demo ECDSA signing and verification.
+
+Exact Python package names are listed in [backend/requirements.txt](backend/requirements.txt).
+
+### Frontend
+
+- **HTML5, CSS3, and vanilla JavaScript** — frontend implementation; no frontend framework is used.
+- **QRCode.js** — QR-code generation, loaded from a CDN in the browser.
+- **Google Fonts** — externally hosted typography.
+
+No third-party application template or starter template is intentionally used. If any team member added another template, library, asset, or service during the event, add it here before submission.
+
+## AI-tool usage disclosure
+
+**ChatGPT (OpenAI)** was used as an AI assistant during project preparation for technical troubleshooting, reviewing implementation/configuration, and improving project documentation. AI assistance did not replace the team's responsibility for the submitted implementation. Team members should review the source code, understand the architecture and dependencies, and be prepared to explain the parts they contributed and the overall certificate-issuance and verification flow.
+
+If any other AI tools were used by any team member (including code-generation tools, IDE assistants, or image-generation tools), list each tool and its purpose here before final submission. Do not claim that every member has reviewed or can explain the code unless the team has actually confirmed this.
+
+## Security and repository hygiene
+
+- Real credentials and local configuration belong in environment variables or an untracked backend/.env file.
+- backend/.env.example contains placeholders only and is safe to copy as a starting point.
+- Never commit AWS access keys, secret keys, session tokens, passwords, private keys, or populated .env files.
+- If a credential is ever committed, deleting the file is not sufficient: revoke/rotate the credential and remove the secret from Git history where appropriate.
+- The repository's .gitignore excludes environment files and common local credential files.
