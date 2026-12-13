@@ -38,6 +38,12 @@ verification check.
 
 ---
 
+## Live demo
+
+**Try VMT Verification:** https://vmt-verification.amplify.app
+
+You do not need an AWS account to access or try the hosted demo.
+
 ## Try it (no AWS account needed)
 
 The app runs out of the box in a local demo mode. You only need Python 3.10+
